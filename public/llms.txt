@@ -1,4 +1,4 @@
-# MONAI — Medical Open Network for AI
+# MONAI: Medical Open Network for AI
 
 > MONAI is the PyTorch-based, foundation-supported open-source framework for medical
 > imaging AI. Used by hospitals, med-device companies, and academic medical centers
@@ -14,10 +14,19 @@
 - [MONAI Label](https://project-monai.github.io/label.md): Active-learning annotation server
 - [MONAI Deploy](https://project-monai.github.io/deploy.md): App SDK for clinical deployment
 - [Model Zoo](https://project-monai.github.io/model-zoo.md): Pre-trained MONAI Bundles
+- [Medical AI Skills](https://project-monai.github.io/skills.md): Verified, agent-callable skills for DICOM, segmentation, generation, and reasoning
 
 ## Community & governance
 - [About MONAI](https://project-monai.github.io/about.md): Mission, governance, sponsors
 - [Working Groups](https://project-monai.github.io/working-groups.md): How the project is organized
+  - [Deploy WG](https://project-monai.github.io/wg_deploy.md): Bringing AI models into clinical applications and workflows
+  - [Developers Committee](https://project-monai.github.io/wg_developers.md): Development and engineering alignment of MONAI Core
+  - [Evaluation and Benchmarking WG](https://project-monai.github.io/wg_evaluation_benchmark.md): Quality-controlled validation and benchmarking of medical image analysis methods
+  - [Federated Learning WG](https://project-monai.github.io/wg_federated_learning.md): Federated learning for medical imaging research and clinical translation
+  - [Human-AI Interaction WG](https://project-monai.github.io/wg_human_ai_interaction.md): Interfaces for human-AI interaction cycles ([how we work](https://project-monai.github.io/wg_hai_how_we_work.md))
+  - [Ophthalmology WG](https://project-monai.github.io/wg_ophthalmology.md): MONAI-based algorithms and tools for ophthalmology image analysis
+  - [Outreach, Adoption, and Education WG](https://project-monai.github.io/wg_outreach_adoption_education.md): Onboarding paths, tutorials, lecture material, and community engagement
+  - [Ultrasound WG](https://project-monai.github.io/wg_ultrasound.md): Ultrasound AI research and development, from raw RF to 4D acquisitions
 - [Success Stories](https://project-monai.github.io/successstories.md): Who runs MONAI in production
 - [Mayo Clinic case study](https://project-monai.github.io/mayo-case-study.md): CAII clinical AI integration: infrastructure, MAPs, in-workflow deployment
 - [Mayo Clinic and Siemens case study](https://project-monai.github.io/mayo-siemens-case-study.md): Distributing MONAI applications to 10,000+ institutions via the Siemens Digital Marketplace

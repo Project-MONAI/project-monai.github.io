@@ -67,10 +67,11 @@ const bibtex = `@article{gupta2024monai,
               <div class="px-5 py-5 font-mono text-sm leading-relaxed overflow-x-auto">
                 <p class="m-0"><span class="text-gray-500 select-none">$ </span><span class="text-white">pip install monai-deploy-app-sdk</span></p>
                 <pre class="m-0 mt-4 whitespace-pre"><code><span class="text-gray-500 select-none">$ </span><span class="text-gray-200">monai-deploy package my_app <span class="text-white">\</span></span>
-<span class="text-gray-200">    -c app.yaml -t </span><span class="text-teal-300">my_app:latest</span><span class="text-gray-200"> <span class="text-white">\</span></span>
-<span class="text-gray-200">    --platform x64-workstation</span>
+<span class="text-gray-200">    -c my_app/app.yaml -t </span><span class="text-teal-300">my_app:latest</span><span class="text-gray-200"> <span class="text-white">\</span></span>
+<span class="text-gray-200">    --platform x86_64</span>
 
-<span class="text-gray-500 select-none">$ </span><span class="text-gray-200">monai-deploy run </span><span class="text-teal-300">my_app:latest</span><span class="text-gray-200"> <span class="text-white">\</span></span>
+<span class="text-gray-500 select-none">$ </span><span class="text-gray-200">monai-deploy run <span class="text-white">\</span></span>
+<span class="text-gray-200">    </span><span class="text-teal-300">my_app-x64-workstation-dgpu-linux-amd64:latest</span><span class="text-gray-200"> <span class="text-white">\</span></span>
 <span class="text-gray-200">    -i input/ -o output/</span></code></pre>
               </div>
             </div>
@@ -426,7 +427,7 @@ const bibtex = `@article{gupta2024monai,
               <p class="text-gray-600 text-sm leading-relaxed mb-4">Execute the simple imaging example straight from Python, no container yet.</p>
               <div class="rounded-xl bg-surface-dark border border-white/10 px-5 py-4 font-mono text-sm leading-relaxed overflow-x-auto">
                 <pre class="m-0 whitespace-pre"><code><span class="text-gray-500 select-none">$ </span><span class="text-gray-200">python examples/apps/simple_imaging_app/app.py <span class="text-white">\</span></span>
-<span class="text-gray-200">    -i examples/apps/simple_imaging_app/brain_mr_input.jpg <span class="text-white">\</span></span>
+<span class="text-gray-200">    -i examples/apps/simple_imaging_app/input/brain_mr_input.jpg <span class="text-white">\</span></span>
 <span class="text-gray-200">    -o output</span></code></pre>
               </div>
               <a href="https://monai.readthedocs.io/projects/monai-deploy-app-sdk/en/stable/getting_started/tutorials/simple_app.html" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal hover:text-brand-dark group/link transition-colors">
@@ -448,9 +449,9 @@ const bibtex = `@article{gupta2024monai,
               <p class="text-gray-600 text-sm leading-relaxed mb-4">Build the Docker image that runs identically in any environment.</p>
               <div class="rounded-xl bg-surface-dark border border-white/10 px-5 py-4 font-mono text-sm leading-relaxed overflow-x-auto">
                 <pre class="m-0 whitespace-pre"><code><span class="text-gray-500 select-none">$ </span><span class="text-gray-200">monai-deploy package examples/apps/simple_imaging_app <span class="text-white">\</span></span>
-<span class="text-gray-200">    -c simple_imaging_app/app.yaml <span class="text-white">\</span></span>
+<span class="text-gray-200">    -c examples/apps/simple_imaging_app/app.yaml <span class="text-white">\</span></span>
 <span class="text-gray-200">    -t </span><span class="text-teal-300">simple_app:latest</span><span class="text-gray-200"> <span class="text-white">\</span></span>
-<span class="text-gray-200">    --platform x64-workstation</span></code></pre>
+<span class="text-gray-200">    --platform x86_64</span></code></pre>
               </div>
               <a href="https://monai.readthedocs.io/projects/monai-deploy-app-sdk/en/stable/developing_with_sdk/packaging_app.html" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal hover:text-brand-dark group/link transition-colors">
                 Packaging guide
@@ -470,7 +471,7 @@ const bibtex = `@article{gupta2024monai,
               <h3 class="text-lg font-bold text-gray-900 mb-2">Run the packaged container</h3>
               <p class="text-gray-600 text-sm leading-relaxed mb-4">Same inputs, same outputs, now from the deployable artifact.</p>
               <div class="rounded-xl bg-surface-dark border border-white/10 px-5 py-4 font-mono text-sm leading-relaxed overflow-x-auto">
-                <pre class="m-0 whitespace-pre"><code><span class="text-gray-500 select-none">$ </span><span class="text-gray-200">mkdir -p input &amp;&amp; cp examples/apps/simple_imaging_app/brain_mr_input.jpg input/</span>
+                <pre class="m-0 whitespace-pre"><code><span class="text-gray-500 select-none">$ </span><span class="text-gray-200">mkdir -p input &amp;&amp; cp examples/apps/simple_imaging_app/input/brain_mr_input.jpg input/</span>
 <span class="text-gray-500 select-none">$ </span><span class="text-gray-200">monai-deploy run </span><span class="text-teal-300">simple_app-x64-workstation-dgpu-linux-amd64:latest</span><span class="text-gray-200"> <span class="text-white">\</span></span>
 <span class="text-gray-200">    -i input -o output</span></code></pre>
               </div>
@@ -518,6 +519,12 @@ const bibtex = `@article{gupta2024monai,
               <h4 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">Community Support</h4>
               <p class="text-gray-600 text-sm leading-relaxed">GitHub Discussions for deployment questions and architecture advice.</p>
             </div>
+          </a>
+        </div>
+        <div class="mt-10 text-center">
+          <a href="tutorials.html#deploy" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-teal hover:text-brand-dark group transition-colors" data-track="cta_click" data-track-cta-id="deploy_quickstart_tutorials" data-track-cta-dest="tutorials.html#deploy">
+            MONAI Deploy tutorials and videos
+            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
           </a>
         </div>
       </div>

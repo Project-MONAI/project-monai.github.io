@@ -1,0 +1,9 @@
+# URL patterns the monthly link check (.github/workflows/link-check.yml) skips.
+# These hosts block automated requests (403/999) but work in a browser.
+^https?://([a-z0-9-]+\.)?linkedin\.com/
+^https?://([a-z0-9-]+\.)?medium\.com/
+^https?://join\.slack\.com/
+^https?://(www\.)?x\.com/
+^https?://(www\.)?twitter\.com/
+# Preconnect hints, not pages.
+^https?://fonts\.(googleapis|gstatic)\.com/?$

@@ -207,6 +207,35 @@ When converting an interior page (core, label, deploy, tutorials, WGs, …):
 
 ## Decision log
 
+- **2026-11-24:** **Tutorials and Cite brought into the nav.** The Docs dropdown gains a divider
+  and two internal entries, Tutorials (`tutorials.html`) and Cite MONAI (`cite.html`), styled like
+  the existing doc entries. Footer Resources: "Tutorials" now points at `tutorials.html` instead of
+  the GitHub repo, and "Cite MONAI" was added. Social icons reordered to LinkedIn, YouTube, X,
+  Medium (X and Medium are rarely used now); URLs standardized (`x.com/projectmonai`,
+  `youtube.com/@projectmonai`, `monai.medium.com`). Skills page adds a `Workflow` category
+  (`bg-indigo-50 text-indigo-700`). Stats in STYLEGUIDE synced to the homepage's 11.5M+ installs.
+- **2026-12-08:** **People lists sorted by displayed name.** The about page's Advisory Board and
+  Emeritus arrays are sorted at build time (`localeCompare` on `name`), so new entries can be
+  appended anywhere. People are listed by the name they go by ("Selnur Erdal", not his legal
+  first name Barbaros), and that name is used on every page that lists them.
+- **2026-12-08:** **Copy buttons restored.** `copy-buttons.js` had been deleted in the 2026-06
+  revamp while the `.copy-button` CSS and docs remained. It is back as a small injector loaded
+  site-wide: opt in with `pre[data-copy-id]` or a `[data-copy-blocks]` container. Buttons are
+  added by script (no dead buttons without JS) and fire `copy_code`. Hover color moved from
+  `#0066cc` to brand-teal. Core and Label citation cards gain an "All MONAI citations" link to
+  `cite.html`.
+- **2026-12-11:** **Tutorials page rebuilt as a data-driven catalog.** It drew 251 sessions / 163
+  users in 28 days, so it stays in the Docs menu, but its 16 hand-written cards had rotted (9 dead
+  or stale links in six months). Cards, talks, and series now live in arrays at the top of
+  `tutorials.astro` and render through one template; adding a tutorial is one object. Added a
+  "Start here" path, a Format filter (Notebook / Guide / Video), YouTube thumbnails (`i.ytimg.com`), a "Latest talks"
+  section featuring the newest event playlist, and URL-hash filters (`tutorials.html#label`) used
+  by the Core, Label, and Deploy quick-start sections. Framework badges moved from `-600` to
+  `-700` text for AA contrast. The `@tailwindcss/aspect-ratio` plugin disables Tailwind's
+  `aspect-video`; use `aspect-w-16 aspect-h-9` (and give it its own sized wrapper inside flex
+  rows, since its padding is relative to the parent's width). No "New" badges: decided against
+  calling items out as new (2026-12-11).
+
 - **2026-07-27:** **Outreach and Adoption + Education working groups merged** into the Outreach,
   Adoption, and Education Working Group (leads: Michael Zephyr, Supriya Thathachary, Eric Kerfoot).
   New detail page `wg_outreach_adoption_education.astro`; the two old pages became `metaRefresh`

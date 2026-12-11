@@ -317,9 +317,13 @@ const frontmatter = {
         </div>
       </div>
 
-      <div class="mt-10 text-center">
+      <div class="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3">
         <a href="https://monai.readthedocs.io/projects/label/en/latest/quickstart.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-teal hover:text-brand-dark group transition-colors">
           Full quickstart guide, including viewer setup
+          <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+        </a>
+        <a href="tutorials.html#label" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-teal hover:text-brand-dark group transition-colors" data-track="cta_click" data-track-cta-id="label_quickstart_tutorials" data-track-cta-dest="tutorials.html#label">
+          MONAI Label tutorials and videos
           <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
         </a>
       </div>
@@ -475,8 +479,8 @@ const frontmatter = {
             <a href="https://www.youtube.com/watch?v=-HAryYAO5J4" target="_blank" rel="noopener noreferrer" class="block p-4 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors group">
               <div class="flex items-center justify-between">
                 <div>
-                  <h4 class="font-semibold text-gray-900 group-hover:text-brand-teal text-sm transition-colors">MONAI Bootcamp</h4>
-                  <p class="text-xs text-gray-500 mt-1">Overview and hands-on training from our latest bootcamp</p>
+                  <h4 class="font-semibold text-gray-900 group-hover:text-brand-teal text-sm transition-colors">MONAI Label Overview and Demo</h4>
+                  <p class="text-xs text-gray-500 mt-1">Walkthrough of MONAI Label features with a live annotation demo</p>
                 </div>
                 <svg class="w-4 h-4 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
               </div>
@@ -536,11 +540,15 @@ const frontmatter = {
       <div class="max-w-4xl mx-auto">
         <div class="bg-white p-8 rounded-xl border border-gray-100 hover:shadow-lg transition-all duration-300">
           <div class="relative">
-            <pre class="bg-gray-50 rounded-lg p-4 font-mono text-sm text-gray-700 whitespace-pre-wrap" set:html={bibtex}></pre>
+            <pre class="bg-gray-50 rounded-lg p-4 font-mono text-sm text-gray-700 whitespace-pre-wrap" data-copy-id="label_bibtex" set:html={bibtex}></pre>
           </div>
           <div class="flex flex-wrap gap-4 mt-6 justify-center">
             <a href="https://doi.org/10.1016/j.media.2024.103207" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:text-brand-teal hover:border-brand-primary/40 shadow-sm transition-all duration-200 group">
               View on DOI
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+            </a>
+            <a href="cite.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:text-brand-teal hover:border-brand-primary/40 shadow-sm transition-all duration-200 group" data-track="cta_click" data-track-cta-id="label_cite_all" data-track-cta-dest="cite.html">
+              All MONAI citations
               <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
             </a>
           </div>

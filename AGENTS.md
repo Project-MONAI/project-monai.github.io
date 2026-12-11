@@ -5,8 +5,10 @@ MONAI framework code; that lives at `Project-MONAI/MONAI`.
 
 ## Stack
 
-- Astro 5.x (static site)
-- Tailwind 3.x
+- Astro 7.x (static site; upgraded from 5.x on 2026-11-24)
+- Tailwind 3.x, run as a plain PostCSS plugin via `postcss.config.js` (no Astro
+  integration; `@astrojs/tailwind` was dropped because it does not support Astro 6+)
+- Node 22.23.4+ (Astro 7 minimum); CI uses Node 24
 - Model Zoo: a self-contained Vue 3 SPA (CDN UMD + `public/src/model-zoo-vue.js`,
   hash routing). It is NOT an Astro island; `@astrojs/vue` was removed 2026-06-10.
 - Deployed to GitHub Pages from `master` via `.github/workflows/deploy.yml`
@@ -55,6 +57,8 @@ npm test             # vitest unit tests
 - `build.format: 'file'` in `astro.config.mjs` emits `core.html`-style URLs. Internal
   hrefs are literal `*.html`, and the nav-active script and md-twins both parse `.html`
   filenames. The canonical URL must stay `https://project-monai.github.io` with `.html` paths.
+- `compressHTML: true` in `astro.config.mjs` keeps the pre-Astro-7 whitespace behavior
+  (Astro 7's default `'jsx'` mode drops spaces between inline elements).
 - Integration order in `astro.config.mjs` matters: `mdTwins()` must be registered before
   `llmsTxt()` (llms-full.txt reads the twins md-twins emits).
 - `src/integrations/llms-config.json` curates which pages concatenate into `llms-full.txt`.
@@ -64,8 +68,12 @@ npm test             # vitest unit tests
   get purged from the compiled CSS.
 - After editing `public/src/model-zoo-vue.js`: run `node --check` on it, and keep both
   branches of `:class` ternaries as complete literal class strings (Tailwind scans literals).
-- `npm run build` first curls `model_data.json` from the live site (fallback:
-  `model_data.sample.json`); keep that fallback file.
+- `npm run build` first runs `fetch-models`: it copies `scripts/model_data.json` if
+  `scripts/process_models.py` generated one, else curls the live site's `model_data.json`,
+  else falls back to `model_data.sample.json`; keep that fallback file.
+- `@astrojs/sitemap` is configured in `astro.config.mjs` to list `.html` URLs (matching
+  canonicals) and to skip redirect pages (any page with `metaRefresh` or a raw
+  `http-equiv="refresh"`). New redirect stubs are excluded automatically.
 - `public/schema/*.json` are MONAI bundle metadata schemas served at permanent
   URLs (`https://project-monai.github.io/schema/<file>`). Live bundle
   `metadata.json` files reference them by exact path, so never rename, move,
@@ -89,6 +97,10 @@ Vitest unit tests live under `tests/`. Run with `npm test`.
 Visual regression tooling (optional, manual):
 - `npm run snapshot:current` captures dist screenshots with Puppeteer.
 - `npm run diff` compares against `visual-baseline/` (gitignored).
+- On ARM Linux, Puppeteer's bundled Chrome is x86-only; point it at a local
+  Chromium with `PUPPETEER_EXECUTABLE_PATH=/path/to/chrome`.
+- The `research/*` and `apps/*` pages are meta-refresh redirects to GitHub, so
+  their screenshots capture live GitHub and always show as MAJOR diffs.
 
 ## Pointers (doc map)
 
@@ -104,7 +116,8 @@ Visual regression tooling (optional, manual):
   Astro migration. Use Astro components.
 - Don't add new build scripts under `scripts/` without a clear reason; Astro
   integrations should handle most build-time work.
-- Don't bump `astro` to a major version (currently 5.x) without verifying the
-  ecosystem integrations (`@astrojs/tailwind`, `@astrojs/sitemap`, `@astrojs/mdx`)
+- Don't bump `astro` to a major version (currently 7.x) without verifying the
+  ecosystem integrations (`@astrojs/sitemap`, `@astrojs/mdx`), the Tailwind
+  PostCSS setup,
   and the custom `astro:build:done` integrations are compatible.
 - Don't re-add `@astrojs/vue`; nothing uses it (the Model Zoo is a CDN SPA).

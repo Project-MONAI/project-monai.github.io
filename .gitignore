@@ -7,3 +7,6 @@ visual-baseline/
 visual-current/
 visual-diff/
 .astro/
+# Model Zoo generation (scripts/process_models.py); CI clones model-zoo here
+scripts/model-zoo/
+scripts/model_data.json
