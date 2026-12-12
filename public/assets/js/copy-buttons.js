@@ -17,6 +17,25 @@
   var CHECK_ICON =
     '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+  var FAIL_HTML =
+    '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" style="display:inline;vertical-align:-3px">' +
+    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>' +
+    '<span style="margin-left:0.375rem;font-size:0.75rem;font-weight:600">Copy failed: select the text</span>';
+
+  // One shared, visually hidden live region announces results to screen readers.
+  var live;
+  function announce(message) {
+    if (!live) {
+      live = document.createElement('div');
+      live.setAttribute('role', 'status');
+      live.setAttribute('aria-live', 'polite');
+      live.style.cssText =
+        'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+      document.body.appendChild(live);
+    }
+    live.textContent = '';
+    setTimeout(function () { live.textContent = message; }, 50);
+  }
 
   function slug(text) {
     return (text || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -35,7 +54,9 @@
     return '';
   }
 
-  function copyText(text) {
+  // `origin` is the button that started the copy. The fallback path focuses a
+  // temporary textarea, so focus is handed back to the button afterwards.
+  function copyText(text, origin) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text);
     }
@@ -53,6 +74,7 @@
         reject(e);
       } finally {
         document.body.removeChild(ta);
+        if (origin) origin.focus();
       }
     });
   }
@@ -86,21 +108,30 @@
     wrapper.appendChild(btn);
 
     var timer;
+    function restore() {
+      btn.classList.remove('copied');
+      btn.innerHTML = COPY_ICON;
+      btn.setAttribute('aria-label', 'Copy to clipboard');
+      btn.setAttribute('title', 'Copy to clipboard');
+    }
     btn.addEventListener('click', function () {
-      copyText(pre.textContent.trim()).then(function () {
+      clearTimeout(timer);
+      copyText(pre.textContent.trim(), btn).then(function () {
         btn.classList.add('copied');
         btn.innerHTML = CHECK_ICON;
         btn.setAttribute('aria-label', 'Copied');
         btn.setAttribute('title', 'Copied');
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-          btn.classList.remove('copied');
-          btn.innerHTML = COPY_ICON;
-          btn.setAttribute('aria-label', 'Copy to clipboard');
-          btn.setAttribute('title', 'Copy to clipboard');
-        }, 2000);
+        announce('Copied to clipboard');
+        timer = setTimeout(restore, 2000);
       }, function () {
-        btn.setAttribute('title', 'Copy failed; select the text instead');
+        // Visible message on the button itself plus a screen-reader announcement;
+        // reset after a few seconds so a retry starts clean.
+        btn.classList.remove('copied');
+        btn.innerHTML = FAIL_HTML;
+        btn.setAttribute('aria-label', 'Copy failed. Select the text and copy it manually.');
+        btn.setAttribute('title', 'Copy failed. Select the text and copy it manually.');
+        announce('Copy failed. Select the text and copy it manually.');
+        timer = setTimeout(restore, 5000);
       });
     });
   }

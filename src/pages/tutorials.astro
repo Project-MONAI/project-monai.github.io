@@ -234,7 +234,7 @@ const filterMeta = tutorials.map((t) => [t.framework, t.level, t.type]);
           ))}
           <p class="text-sm text-gray-600 lg:ml-auto" aria-live="polite">
             Showing <span class="font-semibold text-gray-900" x-text="count">{tutorials.length}</span> of {tutorials.length}
-            <button type="button" x-show="filtered" x-cloak @click="reset()" class="ml-2 font-semibold text-brand-teal hover:text-brand-dark underline underline-offset-2">Clear filters</button>
+            <button type="button" x-show="filtered" x-cloak @click="reset()" data-track="filter_use" data-track-filter-type="reset" data-track-filter-value="all" class="ml-2 font-semibold text-brand-teal hover:text-brand-dark underline underline-offset-2">Clear filters</button>
           </p>
         </div>
       </div>
@@ -293,7 +293,7 @@ const filterMeta = tutorials.map((t) => [t.framework, t.level, t.type]);
 
         <div x-show="count === 0" x-cloak class="max-w-xl mx-auto text-center py-12">
           <p class="text-gray-600 mb-4">No tutorials match these filters yet.</p>
-          <button type="button" @click="reset()" class="px-5 py-2.5 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:text-brand-teal hover:border-brand-primary/40 shadow-sm transition-all duration-200">Clear filters</button>
+          <button type="button" @click="reset()" data-track="filter_use" data-track-filter-type="reset" data-track-filter-value="all" class="px-5 py-2.5 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:text-brand-teal hover:border-brand-primary/40 shadow-sm transition-all duration-200">Clear filters</button>
         </div>
       </div>
     </section>
@@ -433,7 +433,8 @@ const filterMeta = tutorials.map((t) => [t.framework, t.level, t.type]);
     // Filter state for the tutorials catalog. Filters sync with the URL hash so
     // other pages can link to a filtered view: tutorials.html#label,
     // tutorials.html#core&beginner, tutorials.html#video. Plain section anchors
-    // (#start-here, #browse, #talks) are left alone.
+    // (#start-here, #browse, #talks) and malformed hashes are left alone; an
+    // empty hash clears the filters.
     function tutorialsCatalog() {
       var VALUES = {
         framework: ['core', 'label', 'deploy'],
@@ -457,7 +458,17 @@ const filterMeta = tutorials.map((t) => [t.framework, t.level, t.type]);
           window.addEventListener('hashchange', function () { self.readHash(); });
         },
         readHash: function () {
-          var tokens = decodeURIComponent(location.hash.replace(/^#/, '')).toLowerCase().split(/[&,+]/);
+          var raw = location.hash.replace(/^#/, '');
+          // No hash (e.g. Back after picking a filter): show everything.
+          if (!raw) {
+            this.framework = 'all';
+            this.level = 'all';
+            this.type = 'all';
+            return false;
+          }
+          var decoded;
+          try { decoded = decodeURIComponent(raw); } catch (e) { return false; }
+          var tokens = decoded.toLowerCase().split(/[&,+]/);
           var next = { framework: 'all', level: 'all', type: 'all' };
           var found = false;
           tokens.forEach(function (tok) {

@@ -19,7 +19,7 @@ site-wide. The Model Zoo app calls `window.track()` directly.
 | `agent_visit` | a non-human agent loads a page | `agent_class`, `agent_name`, `agent_in_browser`, `page_path` |
 | `cta_click` | primary CTA buttons (hero Get Started, View on GitHub, product-page Get Started / Documentation / GitHub, Join Project MONAI, story CTAs) | `cta_id` (e.g. `hero_get_started`), `cta_dest` |
 | `copy_code` | a copy button on a code block (BibTeX on core, label, cite) | `snippet_id` (e.g. `core_bibtex`, `cite_maisi`) |
-| `filter_use` | tutorials filter buttons | `filter_type` (`framework` / `level` / `type`), `filter_value` |
+| `filter_use` | tutorials filter buttons | `filter_type` (`framework` / `level` / `type`, or `reset` for "Clear filters" with `filter_value` `all`), `filter_value` |
 | `cta_click` (tutorials) | any tutorial, talk, or series card on `/tutorials.html` | `cta_id` = `tutorials_<title_slug>`, `tutorials_talk_<video_id>`, `tutorials_series_<slug>`, or `tutorials_start_<n>`; `cta_dest` = the outbound URL. Shows which tutorials people actually open. |
 | `md_twin_click` | the footer "View this page as Markdown" link | `md_path` |
 | `zoo_search` | Model Zoo search (debounced) | `search_term`, `results_count` |

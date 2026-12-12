@@ -93,7 +93,9 @@ The data is built from released bundles in `models/model_info.json` of the [mode
 
 3. To regenerate model data from the model-zoo repository (optional):
    ```bash
-   git clone --depth 1 https://github.com/Project-MONAI/model-zoo.git scripts/model-zoo
+   # first run clones; later runs update the existing checkout
+   git clone --depth 1 https://github.com/Project-MONAI/model-zoo.git scripts/model-zoo \
+     || git -C scripts/model-zoo pull --ff-only
    pip install -r requirements.txt
    python scripts/process_models.py   # writes scripts/model_data.json (gitignored)
    npm run fetch-models               # copies it into public/

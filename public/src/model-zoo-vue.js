@@ -22,13 +22,16 @@ function sanitizeHtml(html) {
     return doc.body.innerHTML;
 }
 
-// Shared utility: determine if a model is a MONAI Bundle
-// (from huggingface.co/MONAI but NOT VILA-M3 models)
+// Shared utility: determine if a model is a MONAI Bundle.
+// Bundles come from model-zoo's models/model_info.json and carry a download_url,
+// which may point at Hugging Face, NGC, or a GitHub release ZIP, so the host
+// says nothing about the type. Hugging Face-only models (model ids prefixed
+// "hf_") have just a huggingface_url. VILA-M3 models are never bundles.
 function isMonaiBundle(model) {
     if (!model.download_url) return false;
-    const isFromMonaiHF = model.download_url.includes('huggingface.co/MONAI');
+    if (String(model.model_id || '').startsWith('hf_')) return false;
     const isVilaM3 = model.model_name && model.model_name.toLowerCase().includes('vila');
-    return isFromMonaiHF && !isVilaM3;
+    return !isVilaM3;
 }
 
 // Featured models data (hardcoded, renders independently of model_data.json)

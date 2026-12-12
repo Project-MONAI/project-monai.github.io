@@ -69,8 +69,13 @@ Revisit only if requirements change (e.g., real SSR needs, authenticated content
 
 ## Upgrade to Astro 7 (2026-11-24)
 
-Astro 5.18 to 7.4, Vite 8, `@astrojs/mdx` 8, Vitest 5, Puppeteer 25. Cleared all
-`npm audit` findings (several Astro advisories only had fixes in 6.x/7.x).
+Astro 5.18 to 7.4, Vite 8, `@astrojs/mdx` 8, Vitest 5, Puppeteer 25. This cleared
+the `npm audit` findings open at the time (Astro advisories fixed only in 6.x/7.x,
+plus the transitive `postcss-selector-parser` one). Known remaining: 7 moderate
+`css-what` advisories published 2026-12-02, reached through `svgo` (Astro) and
+`cheerio` (md-twins). Both are build-time only and parse only this repo's files;
+no released svgo or cheerio uses the fixed css-what yet, so the fix waits for
+Dependabot.
 
 - **Tailwind 3 without an integration.** `@astrojs/tailwind` only supports Astro <= 5,
   so it was removed. Tailwind 3 and autoprefixer now run from `postcss.config.js`,

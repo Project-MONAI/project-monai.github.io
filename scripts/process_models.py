@@ -6,6 +6,7 @@ HuggingFace models are now managed in the model-zoo repository.
 
 import os
 import json
+import sys
 from pathlib import Path
 import markdown
 from bs4 import BeautifulSoup
@@ -58,6 +59,13 @@ def process_models():
     hf_models_dir = script_dir / "model-zoo" / "hf_models"
     model_info_path = models_dir / "model_info.json"
     output_file = script_dir / "model_data.json"
+
+    if not model_info_path.exists():
+        # Fail instead of writing an empty catalog: `npm run fetch-models` prefers
+        # scripts/model_data.json whenever it exists, so an empty file would
+        # replace the live catalog.
+        sys.exit(f"Error: {model_info_path} not found. Clone the model-zoo repository into "
+                 f"{script_dir / 'model-zoo'} first (see README).")
 
     all_models = {}
     
@@ -121,6 +129,9 @@ def process_models():
             except Exception as e:
                 print(f"Error processing HF model {model_dir.name}: {str(e)}")
                 continue
+
+    if not all_models:
+        sys.exit("Error: no models were processed; not writing an empty catalog.")
 
     # Write the combined data to a JSON file
     with open(output_file, 'w', encoding='utf-8') as f:
