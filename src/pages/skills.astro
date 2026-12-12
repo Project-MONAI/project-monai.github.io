@@ -93,16 +93,28 @@ const skills = [
     description: 'Chest X-ray reasoning with NV-Reason-CXR-3B on a user-provided PNG or JPEG image.',
   },
   {
+    name: 'nv-reason-ct',
+    category: 'Reasoning',
+    compute: 'GPU',
+    description: 'CT reasoning with NV-Reason-CT on user-provided 3D NIfTI chest or abdominal CT volumes.',
+  },
+  {
+    name: 'nv-reason-pathwsi',
+    category: 'Reasoning',
+    compute: 'GPU',
+    description: 'Pathology reasoning with NV-Reason-PathWSI on user-provided PNG or JPEG patches or tiles.',
+  },
+  {
     name: 'medtech-model-evidence-export',
     category: 'Workflow',
     compute: 'CPU',
     description: 'Export sanitized metadata, parameters, reproducibility details, and quality metrics from inference runs or evidence packs to MLflow.',
   },
   {
-    name: 'miagent',
+    name: 'nv-monai-autoresearch',
     category: 'Workflow',
     compute: 'CPU',
-    description: 'Run the MIAgent medical-imaging research workflow: experiment planning, diagnosis, and resumable optimization with a human-inspectable research record.',
+    description: 'Medical-imaging research with your own coding agent: templates and helpers to plan, run, and record experiments, with an optional read-only browser for the research record.',
   },
 ];
 
