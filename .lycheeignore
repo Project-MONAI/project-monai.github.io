@@ -6,5 +6,8 @@
 ^https?://kclpure\.kcl\.ac\.uk/
 ^https?://(www\.)?x\.com/
 ^https?://(www\.)?twitter\.com/
+# YouTube embed URLs only load inside an embedding page (direct requests get
+# 404 / "Error 153"); the same playlists are checked via their normal URLs.
+^https?://(www\.)?youtube(-nocookie)?\.com/embed/
 # Preconnect hints, not pages.
 ^https?://fonts\.(googleapis|gstatic)\.com/?$
