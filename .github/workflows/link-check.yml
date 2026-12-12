@@ -1,0 +1,39 @@
+name: Check links
+
+# Monthly check of every link in the built site, so dead tutorial, docs, and
+# video links are caught before visitors find them. A failed run means at least
+# one link is broken; the job summary lists which. Hosts that block automated
+# requests are skipped via .lycheeignore.
+on:
+  schedule:
+    - cron: '0 7 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check links in the built site
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: >-
+            --root-dir ${{ github.workspace }}/dist
+            --no-progress
+            --max-concurrency 8
+            --max-retries 3
+            --accept '200..=299,429'
+            'dist/**/*.html'
+          fail: true
+          jobSummary: true

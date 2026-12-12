@@ -6,6 +6,7 @@ HuggingFace models are now managed in the model-zoo repository.
 
 import os
 import json
+import sys
 from pathlib import Path
 import markdown
 from bs4 import BeautifulSoup
@@ -14,6 +15,10 @@ def get_latest_version(versions):
     """Find the latest version from a list of versioned model names."""
     numeric_versions = [v.split('_v')[-1] for v in versions if v.split('_v')[-1].replace('.', '').isdigit()]
     return max(numeric_versions, key=lambda k: tuple(map(int, k.split('.')))) if numeric_versions else max(versions)
+
+def fix_legacy_links(text):
+    """docs.monai.io no longer resolves; its pages live 1:1 on monai.readthedocs.io."""
+    return text.replace("://docs.monai.io/", "://monai.readthedocs.io/")
 
 def get_model_info(model_dir):
     """Extract metadata and README from a MONAI Model Zoo model."""
@@ -24,7 +29,7 @@ def get_model_info(model_dir):
         metadata = json.load(f)
     
     with open(readme_path, 'r') as f:
-        readme_content = f.read()
+        readme_content = fix_legacy_links(f.read())
         readme_html = markdown.markdown(readme_content, extensions=['tables', 'fenced_code'])
         readme_soup = BeautifulSoup(readme_html, "html.parser")
     
@@ -39,7 +44,7 @@ def get_hf_model_info(model_dir):
         metadata = json.load(f)
     
     with open(readme_path, 'r') as f:
-        readme_content = f.read()
+        readme_content = fix_legacy_links(f.read())
         readme_html = markdown.markdown(readme_content, extensions=['tables', 'fenced_code'])
         readme_soup = BeautifulSoup(readme_html, "html.parser")
     
@@ -54,6 +59,13 @@ def process_models():
     hf_models_dir = script_dir / "model-zoo" / "hf_models"
     model_info_path = models_dir / "model_info.json"
     output_file = script_dir / "model_data.json"
+
+    if not model_info_path.exists():
+        # Fail instead of writing an empty catalog: `npm run fetch-models` prefers
+        # scripts/model_data.json whenever it exists, so an empty file would
+        # replace the live catalog.
+        sys.exit(f"Error: {model_info_path} not found. Clone the model-zoo repository into "
+                 f"{script_dir / 'model-zoo'} first (see README).")
 
     all_models = {}
     
@@ -117,6 +129,9 @@ def process_models():
             except Exception as e:
                 print(f"Error processing HF model {model_dir.name}: {str(e)}")
                 continue
+
+    if not all_models:
+        sys.exit("Error: no models were processed; not writing an empty catalog.")
 
     # Write the combined data to a JSON file
     with open(output_file, 'w', encoding='utf-8') as f:

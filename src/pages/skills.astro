@@ -16,6 +16,7 @@ const categoryStyles: Record<string, string> = {
   'Segmentation': 'bg-emerald-50 text-emerald-600',
   'Generation': 'bg-violet-50 text-violet-600',
   'Reasoning': 'bg-amber-50 text-amber-700',
+  'Workflow': 'bg-indigo-50 text-indigo-700',
 };
 
 const skills = [
@@ -91,6 +92,18 @@ const skills = [
     compute: 'GPU',
     description: 'Chest X-ray reasoning with NV-Reason-CXR-3B on a user-provided PNG or JPEG image.',
   },
+  {
+    name: 'medtech-model-evidence-export',
+    category: 'Workflow',
+    compute: 'CPU',
+    description: 'Export sanitized metadata, parameters, reproducibility details, and quality metrics from inference runs or evidence packs to MLflow.',
+  },
+  {
+    name: 'miagent',
+    category: 'Workflow',
+    compute: 'CPU',
+    description: 'Run the MIAgent medical-imaging research workflow: experiment planning, diagnosis, and resumable optimization with a human-inspectable research record.',
+  },
 ];
 
 const communityLinks = [
@@ -147,7 +160,7 @@ const communityLinks = [
                         </a>
                     </div>
                     <div class="flex flex-wrap items-center justify-center gap-3">
-                        <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">12 Skills</span>
+                        <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">{skills.length} Skills</span>
                         <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">9 Paired Verifiers</span>
                         <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Agent Skills Spec</span>
                         <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Apache-2.0</span>

@@ -2,591 +2,515 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 const frontmatter = {
   title: 'Tutorials & Learning Resources | MONAI',
-  description: 'Hands-on tutorials, notebooks, and learning resources for MONAI medical imaging AI framework.',
+  description: 'Hands-on notebooks, guides, and recorded talks for MONAI Core, MONAI Label, and MONAI Deploy, filterable by framework, level, and format.',
   canonical: 'https://project-monai.github.io/tutorials.html',
   audience: ['researcher', 'engineer', 'newcomer'],
   schemaType: 'Course' as const,
 };
+
+// ---------------------------------------------------------------------------
+// Content lives in the arrays below; the markup further down renders them.
+// To add a tutorial, append one object. Fields:
+//   framework: 'core' | 'label' | 'deploy' | 'all'   ('all' shows under every framework)
+//   level:     'beginner' | 'intermediate' | 'advanced'
+//   type:      'notebook' | 'guide' | 'video'
+//   video:     YouTube video id, used for the thumbnail (video type only)
+//   count:     number of videos, for playlists
+//   seconds:   running time, for single videos
+// ---------------------------------------------------------------------------
+const TUT = 'https://github.com/Project-MONAI/tutorials/blob/main';
+const TUT_DIR = 'https://github.com/Project-MONAI/tutorials/tree/main';
+const LABEL_DOCS = 'https://monai.readthedocs.io/projects/label/en/latest';
+const DEPLOY_DOCS = 'https://monai.readthedocs.io/projects/monai-deploy-app-sdk/en/stable';
+const YT = 'https://www.youtube.com';
+
+type Tutorial = {
+  title: string;
+  desc: string;
+  href: string;
+  framework: 'core' | 'label' | 'deploy' | 'all';
+  level: 'beginner' | 'intermediate' | 'advanced';
+  type: 'notebook' | 'guide' | 'video';
+  video?: string;
+  count?: number;
+  seconds?: number;
+};
+
+const tutorials: Tutorial[] = [
+  // MONAI Core
+  { title: 'MedNIST Classification', desc: 'Your first MONAI training loop: load data, apply transforms, then train and evaluate a 2D classifier.', href: `${TUT}/2d_classification/mednist_tutorial.ipynb`, framework: 'core', level: 'beginner', type: 'notebook' },
+  { title: 'Spleen 3D Segmentation', desc: 'End-to-end 3D segmentation of CT volumes with a UNet, from data loading to inference.', href: `${TUT}/3d_segmentation/spleen_segmentation_3d.ipynb`, framework: 'core', level: 'beginner', type: 'notebook' },
+  { title: 'Transforms and Datasets', desc: "Learn MONAI's data loading and transform pipeline on 2D images.", href: `${TUT}/modules/transforms_demo_2d.ipynb`, framework: 'core', level: 'beginner', type: 'notebook' },
+  { title: 'Load Data from Imaging Data Commons', desc: "Query and download public imaging data from NCI's Imaging Data Commons into a MONAI pipeline.", href: `${TUT}/modules/idc_dataset.ipynb`, framework: 'core', level: 'beginner', type: 'notebook' },
+  { title: 'MONAI Bundle Introduction', desc: 'Package a model with its configuration and metadata as a shareable MONAI Bundle.', href: `${TUT}/bundle/01_bundle_intro.ipynb`, framework: 'core', level: 'beginner', type: 'notebook' },
+  { title: 'Auto3DSeg Hello World', desc: 'Automated 3D segmentation: data analysis, algorithm selection, training, and ensembling in a few lines.', href: `${TUT}/auto3dseg/notebooks/auto3dseg_hello_world.ipynb`, framework: 'core', level: 'intermediate', type: 'notebook' },
+  { title: 'SwinUNETR Multi-Organ Segmentation', desc: 'Swin Transformer-based multi-organ segmentation on the BTCV dataset.', href: `${TUT}/3d_segmentation/swin_unetr_btcv_segmentation_3d.ipynb`, framework: 'core', level: 'intermediate', type: 'notebook' },
+  { title: 'Third-Party Transforms', desc: "Use TorchIO, ITK, and other libraries' transforms inside a MONAI pipeline.", href: `${TUT}/modules/integrate_3rd_party_transforms.ipynb`, framework: 'core', level: 'intermediate', type: 'notebook' },
+  { title: 'Transfer Learning with a Model Zoo Bundle', desc: 'Load pretrained weights from a Model Zoo bundle and fine-tune them on a new dataset.', href: `${TUT_DIR}/model_zoo/transfer_learning_with_bundle`, framework: 'core', level: 'intermediate', type: 'guide' },
+  { title: 'Hugging Face Pipelines', desc: 'Wrap a MONAI model in a Hugging Face pipeline for inference.', href: `${TUT}/hugging_face/hugging_face_pipeline_for_monai.ipynb`, framework: 'core', level: 'intermediate', type: 'notebook' },
+  { title: 'Segmentation Calibration', desc: "Evaluate and improve how well a 3D segmentation model's confidence matches its accuracy.", href: `${TUT}/calibration/segmentation_calibration.ipynb`, framework: 'core', level: 'intermediate', type: 'notebook' },
+  { title: 'Multimodal Early Fusion', desc: 'Combine radiographs and clinical tabular data in a single MONAI pipeline.', href: `${TUT}/multimodal/nakaseke_multimodal_early_fusion/multimodal_early_fusion_tutorial.ipynb`, framework: 'core', level: 'intermediate', type: 'notebook' },
+  { title: 'Active Learning', desc: 'Uncertainty-based active learning for liver tumor segmentation and surgical tool tracking.', href: `${TUT_DIR}/active_learning`, framework: 'core', level: 'intermediate', type: 'guide' },
+  { title: 'MONAI and nnU-Net', desc: 'Run nnU-Net V2 training and inference through MONAI.', href: `${TUT_DIR}/nnunet`, framework: 'core', level: 'intermediate', type: 'guide' },
+  { title: 'VISTA-2D Cell Segmentation', desc: 'Segment cells in microscopy images with the VISTA-2D foundation model.', href: `${TUT}/vista_2d/vista_2d_tutorial_monai.ipynb`, framework: 'core', level: 'advanced', type: 'notebook' },
+  { title: 'VISTA-3D Fine-Tuning', desc: 'Fine-tune the VISTA-3D interactive segmentation model on your own data.', href: `${TUT}/vista_3d/vista3d_spleen_finetune.ipynb`, framework: 'core', level: 'advanced', type: 'notebook' },
+  { title: 'MAISI Synthetic CT', desc: 'Generate synthetic 3D CT volumes with the MAISI latent diffusion model.', href: `${TUT}/generation/maisi/maisi_inference_tutorial.ipynb`, framework: 'core', level: 'advanced', type: 'notebook' },
+  { title: 'Pathology Tumor Detection', desc: 'Detect tumors in whole-slide histopathology images with a patch classifier.', href: `${TUT_DIR}/pathology/tumor_detection`, framework: 'core', level: 'advanced', type: 'guide' },
+  { title: 'Federated Learning', desc: 'Privacy-preserving distributed training with MONAI and NVFlare, Flower, OpenFL, and more.', href: `${TUT_DIR}/federated_learning`, framework: 'core', level: 'advanced', type: 'guide' },
+
+  // MONAI Label
+  { title: 'MONAI Label Quickstart', desc: 'Install MONAI Label, start a server, and run your first annotation session.', href: `${LABEL_DOCS}/quickstart.html`, framework: 'label', level: 'beginner', type: 'guide' },
+  { title: 'MONAI Label with 3D Slicer', desc: 'Hello-world radiology workflow: annotate CT in 3D Slicer with AI assistance.', href: `${TUT}/monailabel/monailabel_HelloWorld_radiology_3dslicer.ipynb`, framework: 'label', level: 'beginner', type: 'notebook' },
+  { title: 'Web Annotation with OHIF', desc: 'Annotate from the browser with the OHIF viewer and a DICOM server.', href: `${LABEL_DOCS}/quickstart.html#deepedit-annotation-using-ohif`, framework: 'label', level: 'beginner', type: 'guide' },
+  { title: 'Bring Your Own Data', desc: 'Point MONAI Label at your own dataset and adapt a sample app to it.', href: `${TUT}/monailabel/monailabel_bring_your_own_data.ipynb`, framework: 'label', level: 'intermediate', type: 'notebook' },
+  { title: 'Build a Custom MONAI Label App', desc: 'Design and develop a MONAI Label app around a MONAI Bundle.', href: `${TUT}/monailabel/design_and_develop_MONAILabel_app_monaibundle_example.md`, framework: 'label', level: 'intermediate', type: 'guide' },
+  { title: 'Pathology with QuPath', desc: 'Nuclei segmentation and classification with HoVerNet in QuPath.', href: `${TUT}/monailabel/monailabel_pathology_HoVerNet_QuPath.ipynb`, framework: 'label', level: 'advanced', type: 'notebook' },
+
+  // MONAI Deploy
+  { title: 'Your First MONAI Deploy App', desc: 'Build a simple image processing app with the App SDK and run it locally.', href: `${DEPLOY_DOCS}/getting_started/tutorials/simple_app.html`, framework: 'deploy', level: 'beginner', type: 'guide' },
+  { title: 'MedNIST Classifier App', desc: 'Turn a trained MedNIST classifier into a deployable application.', href: `${DEPLOY_DOCS}/getting_started/tutorials/mednist_app.html`, framework: 'deploy', level: 'beginner', type: 'guide' },
+  { title: 'DICOM Segmentation App from a Bundle', desc: 'Build a DICOM-in, DICOM-out segmentation app from a Model Zoo bundle.', href: `${DEPLOY_DOCS}/getting_started/tutorials/monai_bundle_app.html`, framework: 'deploy', level: 'intermediate', type: 'guide' },
+  { title: 'Serve a Bundle with FastAPI', desc: 'Expose a MONAI bundle as a REST inference API with FastAPI and Docker.', href: `${TUT_DIR}/deployment/fastapi_inference`, framework: 'deploy', level: 'intermediate', type: 'guide' },
+  { title: 'Multi-Model App', desc: 'Run several AI models in one application with the App SDK.', href: `${DEPLOY_DOCS}/getting_started/tutorials/multi_model_app.html`, framework: 'deploy', level: 'advanced', type: 'guide' },
+
+  // Videos (single talks and playlists)
+  { title: 'MONAI Bootcamp 2023', desc: 'Workshop series covering Core, Label, and Deploy from installation onward.', href: `${YT}/playlist?list=PLtoSVSQ2XzyAJAGzaHF0nUIkav0BnxhrJ`, framework: 'all', level: 'beginner', type: 'video', video: 'AMZUSnXu6uQ', count: 12 },
+  { title: 'MONAI Label Deep Dive', desc: 'Installation, sample apps, and annotation workflows, step by step.', href: `${YT}/playlist?list=PLtoSVSQ2XzyD4lc-lAacFBzOdv5Ou-9IA`, framework: 'label', level: 'beginner', type: 'video', video: '8y1OBQs2wis', count: 4 },
+  { title: 'MONAI Deploy Overview and Demo', desc: 'How MONAI Deploy takes a model from research into a clinical workflow, with a live demo.', href: `${YT}/watch?v=mpVEiNW9qtw`, framework: 'deploy', level: 'beginner', type: 'video', video: 'mpVEiNW9qtw', seconds: 3209 },
+  { title: 'Generative AI with MONAI', desc: 'Diffusion models and other generative methods for medical imaging in MONAI.', href: `${YT}/watch?v=EQ-o60ljrmg`, framework: 'core', level: 'intermediate', type: 'video', video: 'EQ-o60ljrmg', seconds: 1580 },
+  { title: 'MONAI SSL and Auto3DSeg', desc: 'Self-supervised pretraining and automated 3D segmentation in practice.', href: `${YT}/watch?v=wEfLVnL-7D4`, framework: 'core', level: 'intermediate', type: 'video', video: 'wEfLVnL-7D4', seconds: 2238 },
+  { title: 'Clinical Application of MONAI Active Learning', desc: 'Using the MONAI active learning framework in a clinical annotation workflow.', href: `${YT}/watch?v=F-YvEqkoz2M`, framework: 'label', level: 'intermediate', type: 'video', video: 'F-YvEqkoz2M', seconds: 1710 },
+  { title: 'Hands-on: Your First Holoscan App', desc: 'Build a real-time Holoscan application step by step.', href: `${YT}/watch?v=o5MWQKKw0iU`, framework: 'deploy', level: 'intermediate', type: 'video', video: 'o5MWQKKw0iU', seconds: 4788 },
+  { title: 'VISTA-3D Foundation Model', desc: 'Interactive foundation model for segmenting and annotating anatomy.', href: `${YT}/watch?v=pt4PHRixAPg`, framework: 'core', level: 'advanced', type: 'video', video: 'pt4PHRixAPg', seconds: 1310 },
+  { title: 'MAISI Synthetic CT Generation', desc: 'How the MAISI model generates high-quality synthetic CT.', href: `${YT}/watch?v=ukB5zXQDyBY`, framework: 'core', level: 'advanced', type: 'video', video: 'ukB5zXQDyBY', seconds: 1483 },
+  { title: 'Federated Learning in Real-World Healthcare', desc: 'Lessons from running federated learning across real hospital networks.', href: `${YT}/watch?v=-zKlAAmDLN0`, framework: 'core', level: 'advanced', type: 'video', video: '-zKlAAmDLN0', seconds: 4859 },
+];
+
+// Newest recorded event, featured in the "Latest talks" section.
+const featured = {
+  title: 'MedTech Days 2026',
+  subtitle: 'Building the Open Physical AI Stack for Healthcare',
+  posted: 'November 2026',
+  href: `${YT}/playlist?list=PLRqhwGS7R48c`,
+  video: 'vmEbmIjXCpw',
+  count: 18,
+  highlights: [
+    { title: 'NV-Reason-CT: VLM for 3D CT Analysis', video: 'p56tfxYd2HI', seconds: 1957 },
+    { title: 'NV-Generate: Foundation Models for 3D Image Synthesis', video: 'Z6yxjAR5Pzk', seconds: 1537 },
+    { title: 'MIAgent: A Human-Steerable Agent for Medical AI Research', video: 'o4pNwlCBgOw', seconds: 2180 },
+    { title: 'Agentic Simulation and MONAI Physio', video: 'jBMcQEs58F4', seconds: 1931 },
+    { title: 'MONAI on AWS SageMaker: Introducing MedAnvil', video: 'Iz5X6dJbKdI', seconds: 1673 },
+    { title: 'Fine-Tuning NV-Segment-CTMR on Databricks', video: 'LCh2pGHv1xg', seconds: 2153 },
+  ],
+};
+
+// Other series on the channel (Bootcamp 2023 and Label Deep Dive are cards above).
+const series = [
+  { title: 'MONAI Days 2024', desc: 'VISTA-3D, MAISI, VISTA-2D, M3, and Holoscan sessions.', href: `${YT}/playlist?list=PLtoSVSQ2XzyDOjOn6oDRfEMCD-m-Rm2BJ`, video: 'J-GQ1IG1FFY', count: 16 },
+  { title: 'Data Quality and Federated Learning Working Group', desc: 'Working group talks and meetings.', href: `${YT}/playlist?list=PLtoSVSQ2XzyAKQa4AkoQEviFn9pN9OZY8`, video: '-zKlAAmDLN0', count: 10 },
+  { title: 'MONAI MIDL Meetup 2023', desc: 'Open science, generative AI, VISTA, and MetricsReloaded.', href: `${YT}/playlist?list=PLtoSVSQ2XzyA35Tgd6mkXUGDsXU9lpp6s`, video: 'P0VLw3Dt7n0', count: 6 },
+  { title: 'MONAI Bootcamp 2021', desc: 'The 2021 bootcamp, from project overview to hands-on labs.', href: `${YT}/playlist?list=PLtoSVSQ2XzyCobzE6NvwjNpITsQyPUtfs`, video: 'w0dZy1IJ5B0', count: 13 },
+];
+
+const startHere = [
+  { title: 'Install MONAI', desc: 'Install from pip and check your environment.', href: 'core.html#quick-start', label: 'Quick start', external: false },
+  { title: 'Train a 2D classifier', desc: 'The MedNIST notebook covers data, transforms, training, and evaluation.', href: `${TUT}/2d_classification/mednist_tutorial.ipynb`, label: 'Open notebook', external: true },
+  { title: 'Segment a 3D volume', desc: 'Move to 3D CT with the spleen segmentation notebook.', href: `${TUT}/3d_segmentation/spleen_segmentation_3d.ipynb`, label: 'Open notebook', external: true },
+  { title: 'Package it as a bundle', desc: 'Make your model shareable and reproducible as a MONAI Bundle.', href: `${TUT}/bundle/01_bundle_intro.ipynb`, label: 'Open notebook', external: true },
+];
+
+// Filter options. The values double as URL hash tokens: tutorials.html#label,
+// tutorials.html#core&beginner, tutorials.html#video.
+const filterGroups = [
+  { key: 'framework', label: 'Framework', options: [['all', 'All'], ['core', 'Core'], ['label', 'Label'], ['deploy', 'Deploy']] },
+  { key: 'level', label: 'Level', options: [['all', 'All'], ['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']] },
+  { key: 'type', label: 'Format', options: [['all', 'All'], ['notebook', 'Notebooks'], ['guide', 'Guides'], ['video', 'Videos']] },
+];
+
+const frameworkBadge = {
+  core: { label: 'Core', cls: 'bg-emerald-50 text-emerald-700' },
+  label: { label: 'Label', cls: 'bg-blue-50 text-blue-700' },
+  deploy: { label: 'Deploy', cls: 'bg-purple-50 text-purple-700' },
+  all: { label: 'All frameworks', cls: 'bg-red-50 text-red-700' },
+};
+const levelLabel = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+
+function duration(seconds?: number) {
+  if (!seconds) return '';
+  const mins = Math.round(seconds / 60);
+  return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
+}
+function formatLabel(t: Tutorial) {
+  if (t.type === 'notebook') return 'Notebook';
+  if (t.type === 'guide') return 'Guide';
+  if (t.count) return `Playlist · ${t.count} videos`;
+  return `Video · ${duration(t.seconds)}`;
+}
+function slug(s: string) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+const thumb = (id: string, size = 'mqdefault') => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
+
+const filterMeta = tutorials.map((t) => [t.framework, t.level, t.type]);
 ---
 <BaseLayout {...frontmatter}>
-        <!-- Hero Section -->
-        <section class="relative overflow-hidden bg-gradient-to-br from-white via-brand-light/40 to-white">
+  <!-- Hero (kept short so the learning path starts above the fold) -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-white via-brand-light/40 to-white">
+    <div class="container relative z-10">
+      <div class="py-14 md:py-20 max-w-3xl mx-auto text-center">
+        <p class="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4">Learn</p>
+        <h1 class="font-display text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight leading-[1.08] mb-6">
+          Tutorials &amp; <span class="text-brand-accent">learning resources</span>
+        </h1>
+        <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed mb-8">
+          Notebooks, guides, and recorded talks for MONAI Core, Label, and Deploy.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="#start-here" class="px-6 py-3 rounded-lg bg-brand-primary text-gray-900 font-semibold hover:bg-brand-accent transition-all duration-200 inline-flex items-center gap-2 shadow-lg shadow-brand-primary/20" data-track="cta_click" data-track-cta-id="tutorials_hero_start_here" data-track-cta-dest="#start-here">New to MONAI? Start here</a>
+          <a href="#browse" class="px-6 py-3 rounded-lg bg-white text-gray-700 font-semibold border border-gray-200 hover:border-brand-primary/40 hover:text-brand-teal shadow-sm transition-all duration-200 inline-flex items-center gap-2" data-track="cta_click" data-track-cta-id="tutorials_hero_browse" data-track-cta-dest="#browse">Browse all tutorials</a>
+          <a href="#talks" class="px-6 py-3 rounded-lg bg-white text-gray-700 font-semibold border border-gray-200 hover:border-brand-primary/40 hover:text-brand-teal shadow-sm transition-all duration-200 inline-flex items-center gap-2" data-track="cta_click" data-track-cta-id="tutorials_hero_talks" data-track-cta-dest="#talks">Latest talks</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <!-- Start here: learning path for newcomers -->
+  <section id="start-here" class="py-16 bg-white scroll-mt-24 relative">
+    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-primary/30 to-transparent"></div>
+    <div class="container">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <p class="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4">Start here</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4">A first path through MONAI</h2>
+        <p class="text-lg text-gray-600 leading-relaxed">Four steps from installation to a shareable 3D segmentation model.</p>
+      </div>
+      <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+        {startHere.map((step, i) => (
+          <li class="flex">
+            <a
+              href={step.href}
+              {...(step.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              class="group flex flex-col w-full p-6 rounded-xl border border-gray-100 bg-white hover:border-brand-primary/30 hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300"
+              data-track="cta_click"
+              data-track-cta-id={`tutorials_start_${i + 1}`}
+              data-track-cta-dest={step.href}
+            >
+              <span class="w-10 h-10 rounded-xl bg-brand-primary/10 flex items-center justify-center text-lg font-bold text-brand-teal mb-4">{i + 1}</span>
+              <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">{step.title}</h3>
+              <p class="text-gray-600 text-sm leading-relaxed mb-4 flex-grow">{step.desc}</p>
+              <span class="inline-flex items-center gap-1 text-sm font-semibold text-brand-teal">
+                {step.label}
+                <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-            <div class="container relative z-10">
-                <div class="py-24 md:py-32 max-w-3xl mx-auto text-center">
-                    <p class="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4">Learn</p>
-                    <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 tracking-tight leading-[1.08] mb-8">
-                        <span class="text-brand-accent">Tutorials & Learning</span>
-                        <br>
-                        <span class="text-gray-900">Resources</span>
-                    </h1>
-                    <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed mb-12">
-                        Hands-on guides to help you master medical AI with MONAI.
-                    </p>
-                    <a href="#tutorials" class="px-7 py-3 rounded-lg bg-brand-primary text-gray-900 font-semibold hover:bg-brand-accent transition-all duration-200 inline-flex items-center gap-2 group shadow-lg shadow-brand-primary/20">
-                        Browse Tutorials
-                        <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
-                        </svg>
-                    </a>
-                </div>
+  <!-- Browse: filterable catalog (Alpine scope; filters sync with the URL hash) -->
+  <div x-data="tutorialsCatalog()" data-items={JSON.stringify(filterMeta)}>
+    <section id="browse" class="py-10 bg-gray-50 border-y border-gray-200 scroll-mt-24">
+      <div class="container">
+        <div class="flex flex-col lg:flex-row lg:items-end gap-6 lg:gap-8">
+          {filterGroups.map((group) => (
+            <div class="flex flex-col gap-2">
+              <span class="text-xs font-semibold text-gray-600 uppercase tracking-wider">{group.label}</span>
+              <div class="flex flex-wrap gap-2" role="group" aria-label={`Filter by ${group.label.toLowerCase()}`}>
+                {group.options.map(([value, label]) => (
+                  <button
+                    type="button"
+                    @click={`set('${group.key}', '${value}')`}
+                    :aria-pressed={`(${group.key} === '${value}').toString()`}
+                    :class={`${group.key} === '${value}' ? 'bg-brand-primary text-gray-900 shadow-sm border border-brand-primary' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'`}
+                    class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200"
+                    data-track="filter_use"
+                    data-track-filter-type={group.key}
+                    data-track-filter-value={value}
+                  >{label}</button>
+                ))}
+              </div>
             </div>
-        </section>
+          ))}
+          <p class="text-sm text-gray-600 lg:ml-auto" aria-live="polite">
+            Showing <span class="font-semibold text-gray-900" x-text="count">{tutorials.length}</span> of {tutorials.length}
+            <button type="button" x-show="filtered" x-cloak @click="reset()" data-track="filter_use" data-track-filter-type="reset" data-track-filter-value="all" class="ml-2 font-semibold text-brand-teal hover:text-brand-dark underline underline-offset-2">Clear filters</button>
+          </p>
+        </div>
+      </div>
+    </section>
 
-        <!-- Filter + Tutorials Wrapper (Alpine.js scope) -->
-        <div x-data="{ activeFilter: 'all', activeLevel: 'all' }">
-
-            <!-- Filter Bar Section -->
-            <section id="tutorials" class="py-12 bg-gray-50 relative border-b border-gray-200">
-                <!-- Subtle top border accent -->
-                <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-primary/30 to-transparent"></div>
-
-                <div class="container">
-                    <div class="flex flex-col md:flex-row md:items-center gap-6 md:gap-8">
-                        <!-- Framework Filter -->
-                        <div class="flex flex-col gap-2">
-                            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Framework</span>
-                            <div class="flex flex-wrap gap-2">
-                                <button @click="activeFilter = 'all'" data-track="filter_use" data-track-filter-type="framework" data-track-filter-value="all" :class="activeFilter === 'all' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">All</button>
-                                <button @click="activeFilter = 'core'" data-track="filter_use" data-track-filter-type="framework" data-track-filter-value="core" :class="activeFilter === 'core' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">Core</button>
-                                <button @click="activeFilter = 'label'" data-track="filter_use" data-track-filter-type="framework" data-track-filter-value="label" :class="activeFilter === 'label' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">Label</button>
-                                <button @click="activeFilter = 'deploy'" data-track="filter_use" data-track-filter-type="framework" data-track-filter-value="deploy" :class="activeFilter === 'deploy' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">Deploy</button>
-                            </div>
-                        </div>
-
-                        <!-- Level Filter -->
-                        <div class="flex flex-col gap-2">
-                            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Level</span>
-                            <div class="flex flex-wrap gap-2">
-                                <button @click="activeLevel = 'all'" data-track="filter_use" data-track-filter-type="level" data-track-filter-value="all" :class="activeLevel === 'all' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">All</button>
-                                <button @click="activeLevel = 'beginner'" data-track="filter_use" data-track-filter-type="level" data-track-filter-value="beginner" :class="activeLevel === 'beginner' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">Beginner</button>
-                                <button @click="activeLevel = 'intermediate'" data-track="filter_use" data-track-filter-type="level" data-track-filter-value="intermediate" :class="activeLevel === 'intermediate' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">Intermediate</button>
-                                <button @click="activeLevel = 'advanced'" data-track="filter_use" data-track-filter-type="level" data-track-filter-value="advanced" :class="activeLevel === 'advanced' ? 'bg-brand-primary text-gray-900 shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:text-brand-teal hover:border-brand-primary/30'" class="px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200">Advanced</button>
-                            </div>
-                        </div>
-                    </div>
+    <section class="py-16 bg-white">
+      <div class="container">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {tutorials.map((t) => (
+            <a
+              href={t.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              x-show={`matches('${t.framework}', '${t.level}', '${t.type}')`}
+              class="group flex flex-col p-6 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300"
+              data-track="cta_click"
+              data-track-cta-id={`tutorials_${slug(t.title)}`}
+              data-track-cta-dest={t.href}
+            >
+              {t.video && (
+                <div class="relative mb-4 rounded-lg overflow-hidden bg-gray-100 aspect-w-16 aspect-h-9">
+                  <img loading="lazy" src={thumb(t.video)} alt="" width="320" height="180" class="w-full h-full object-cover">
+                  <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <span class="w-12 h-12 rounded-full bg-gray-900/70 flex items-center justify-center">
+                      <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                    </span>
+                  </span>
                 </div>
-            </section>
-
-            <!-- Tutorial Cards Grid -->
-            <section class="py-24 bg-white">
-                <div class="container">
-                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
-                        <p class="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4">Tutorials</p>
-                        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-6">Hands-On Learning</h2>
-                        <p class="text-lg text-gray-600 leading-relaxed">Curated notebooks, documentation, and video resources for learning MONAI.</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto reveal-stagger">
-
-                        <!-- ==================== -->
-                        <!-- MONAI Core: Beginner -->
-                        <!-- ==================== -->
-
-                        <!-- Getting Started with MONAI -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/blob/main/2d_classification/mednist_tutorial.ipynb" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Getting Started with MONAI</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Introduction to MONAI Core concepts and basic operations.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <!-- Notebook icon -->
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- Spleen 3D Segmentation -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/blob/main/3d_segmentation/spleen_segmentation_3d.ipynb" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Spleen 3D Segmentation</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">End-to-end 3D medical image segmentation tutorial.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- Transforms and Datasets -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/blob/main/modules/transforms_demo_and_double.ipynb" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Transforms and Datasets</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Learn MONAI's data loading and transform pipeline.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- ========================= -->
-                        <!-- MONAI Core: Intermediate  -->
-                        <!-- ========================= -->
-
-                        <!-- Auto3DSeg Tutorial -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/tree/main/auto3dseg" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'intermediate')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Intermediate</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Auto3DSeg Tutorial</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Automated 3D segmentation pipeline with algorithm selection.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- SwinUNETR for BTCV Multi-Organ Segmentation -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/blob/main/3d_segmentation/swin_unetr_btcv_segmentation_3d.ipynb" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'intermediate')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Intermediate</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">SwinUNETR Segmentation</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Swin Transformer-based multi-organ segmentation on BTCV.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- Custom Transforms -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/blob/main/modules/custom_transforms.ipynb" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'intermediate')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Intermediate</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Custom Transforms</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Creating your own MONAI transforms.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- ===================== -->
-                        <!-- MONAI Core: Advanced  -->
-                        <!-- ===================== -->
-
-                        <!-- MAISI -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/tree/main/generation/maisi" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'advanced')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Advanced</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">MAISI - Medical Image Synthesis</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Generate synthetic 3D CT images with latent diffusion.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- VISTA-3D -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/tree/main/vista3d" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'advanced')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Advanced</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">VISTA-3D Interactive Segmentation</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Interactive 3D segmentation with point prompts.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- Federated Learning -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/tree/main/federated_learning" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'core') && (activeLevel === 'all' || activeLevel === 'advanced')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Core</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Advanced</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Federated Learning</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Privacy-preserving distributed training with MONAI.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- ====================== -->
-                        <!-- MONAI Label: Beginner  -->
-                        <!-- ====================== -->
-
-                        <!-- Getting Started with MONAI Label -->
-                        <a rel="noopener noreferrer" href="https://docs.monai.io/projects/label/en/latest/quickstart.html" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'label') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold">Label</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Getting Started with MONAI Label</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Setup and first annotation session.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <!-- Docs icon -->
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                <span>Docs</span>
-                            </div>
-                        </a>
-
-                        <!-- 3D Slicer Integration -->
-                        <a rel="noopener noreferrer" href="https://docs.monai.io/projects/label/en/latest/installation.html" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'label') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold">Label</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">3D Slicer Integration</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Connect MONAI Label with 3D Slicer.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                <span>Docs</span>
-                            </div>
-                        </a>
-
-                        <!-- ============================ -->
-                        <!-- MONAI Label: Intermediate    -->
-                        <!-- ============================ -->
-
-                        <!-- Active Learning Strategies -->
-                        <a rel="noopener noreferrer" href="https://github.com/Project-MONAI/tutorials/tree/main/monailabel" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'label') && (activeLevel === 'all' || activeLevel === 'intermediate')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold">Label</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Intermediate</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Active Learning Strategies</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Implement active learning for efficient annotation.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Notebook</span>
-                            </div>
-                        </a>
-
-                        <!-- Custom MONAI Label App -->
-                        <a rel="noopener noreferrer" href="https://docs.monai.io/projects/label/en/latest/appdeployment.html" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'label') && (activeLevel === 'all' || activeLevel === 'intermediate')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold">Label</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Intermediate</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Custom MONAI Label App</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Build your own annotation application.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                <span>Docs</span>
-                            </div>
-                        </a>
-
-                        <!-- ======================= -->
-                        <!-- MONAI Deploy: Beginner  -->
-                        <!-- ======================= -->
-
-                        <!-- Creating Your First MAP -->
-                        <a rel="noopener noreferrer" href="https://docs.monai.io/projects/monai-deploy-app-sdk/en/stable/getting_started/index.html" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'deploy') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-semibold">Deploy</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">Creating Your First MAP</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Package a model as a MONAI Application Package.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                <span>Docs</span>
-                            </div>
-                        </a>
-
-                        <!-- DICOM Data Processing -->
-                        <a rel="noopener noreferrer" href="https://docs.monai.io/projects/monai-deploy-app-sdk/en/stable/" target="_blank"
-                           x-show="(activeFilter === 'all' || activeFilter === 'deploy') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-semibold">Deploy</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">DICOM Data Processing</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Process DICOM data in deployment pipelines.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                <span>Docs</span>
-                            </div>
-                        </a>
-
-                        <!-- ================= -->
-                        <!-- Video Tutorials   -->
-                        <!-- ================= -->
-
-                        <!-- MONAI Bootcamp 2023 -->
-                        <a rel="noopener noreferrer" href="https://www.youtube.com/playlist?list=PLtoSVSQ2XzyD4zuSmTtgIciF0ZjzIDr7Y" target="_blank"
-                           x-show="(activeFilter === 'all') && (activeLevel === 'all' || activeLevel === 'beginner')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-red-50 text-red-600 rounded-full text-xs font-semibold">All Frameworks</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Beginner</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">MONAI Bootcamp 2023</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Comprehensive workshop series covering Core, Label, and Deploy.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <!-- Video icon -->
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Video</span>
-                            </div>
-                        </a>
-
-                        <!-- MONAI at MICCAI -->
-                        <a rel="noopener noreferrer" href="https://www.youtube.com/c/Project-MONAI" target="_blank"
-                           x-show="(activeFilter === 'all') && (activeLevel === 'all' || activeLevel === 'intermediate')"
-                           class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block">
-                            <div class="flex items-center gap-2 mb-4">
-                                <span class="px-3 py-1 bg-red-50 text-red-600 rounded-full text-xs font-semibold">All Frameworks</span>
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">Intermediate</span>
-                            </div>
-                            <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">MONAI at MICCAI</h3>
-                                <svg class="w-5 h-5 text-gray-300 group-hover:text-brand-teal transition-all group-hover:translate-x-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-4">Conference workshops and presentations.</p>
-                            <div class="flex items-center gap-2 text-xs text-gray-400">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Video</span>
-                            </div>
-                        </a>
-
-                    </div>
-                </div>
-            </section>
+              )}
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class={`px-3 py-1 rounded-full text-xs font-semibold ${frameworkBadge[t.framework].cls}`}>{frameworkBadge[t.framework].label}</span>
+                <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">{levelLabel[t.level]}</span>
+              </div>
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <h3 class="text-lg font-bold text-gray-900 group-hover:text-brand-teal transition-colors">{t.title}</h3>
+                <svg class="w-5 h-5 mt-1 text-gray-300 group-hover:text-brand-teal transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+              </div>
+              <p class="text-gray-600 text-sm leading-relaxed mb-4 flex-grow">{t.desc}</p>
+              <div class="flex items-center gap-2 text-xs font-medium text-gray-500">
+                {t.type === 'notebook' && (
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                )}
+                {t.type === 'guide' && (
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                )}
+                {t.type === 'video' && (
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                )}
+                <span>{formatLabel(t)}</span>
+              </div>
+            </a>
+          ))}
         </div>
 
-        <!-- External Resources Section -->
-        <section class="py-24 bg-gray-50">
-            <div class="container">
-                <div class="text-center max-w-3xl mx-auto mb-16 reveal">
-                    <p class="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4">Resources</p>
-                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-6">Explore More</h2>
-                    <p class="text-lg text-gray-600 leading-relaxed">Dive deeper with the full range of MONAI learning materials.</p>
+        <div x-show="count === 0" x-cloak class="max-w-xl mx-auto text-center py-12">
+          <p class="text-gray-600 mb-4">No tutorials match these filters yet.</p>
+          <button type="button" @click="reset()" data-track="filter_use" data-track-filter-type="reset" data-track-filter-value="all" class="px-5 py-2.5 rounded-lg bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:text-brand-teal hover:border-brand-primary/40 shadow-sm transition-all duration-200">Clear filters</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Latest talks -->
+  <section id="talks" class="py-20 bg-gray-50 scroll-mt-24">
+    <div class="container">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <p class="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4">Watch</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4">Latest talks</h2>
+        <p class="text-lg text-gray-600 leading-relaxed">Recorded sessions from MONAI events, newest first.</p>
+      </div>
+
+      <div class="max-w-6xl mx-auto">
+        <!-- Featured event -->
+        <a href={featured.href} target="_blank" rel="noopener noreferrer" class="group grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center p-6 rounded-2xl border border-gray-200 bg-white hover:border-brand-primary/30 hover:shadow-lg transition-all duration-300" data-track="cta_click" data-track-cta-id="tutorials_featured_playlist" data-track-cta-dest={featured.href}>
+          <div class="relative rounded-xl overflow-hidden bg-gray-100 aspect-w-16 aspect-h-9">
+            <img loading="lazy" src={thumb(featured.video, 'hqdefault')} alt="" width="480" height="270" class="w-full h-full object-cover">
+            <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+              <span class="w-16 h-16 rounded-full bg-gray-900/70 flex items-center justify-center">
+                <svg class="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+              </span>
+            </span>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-brand-teal mb-2">Posted {featured.posted} · {featured.count} talks</p>
+            <h3 class="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight mb-3 group-hover:text-brand-teal transition-colors">{featured.title}</h3>
+            <p class="text-gray-600 leading-relaxed mb-5">{featured.subtitle}: vision-language models, generative models, agents, and the MONAI ecosystem on cloud platforms.</p>
+            <span class="inline-flex items-center gap-2 text-sm font-semibold text-brand-teal">
+              Watch all {featured.count} talks
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Featured event highlights -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-6">
+          {featured.highlights.map((v) => (
+            <a href={`${YT}/watch?v=${v.video}`} target="_blank" rel="noopener noreferrer" class="group flex gap-4 items-start p-3 rounded-xl bg-white border border-gray-100 hover:border-brand-primary/30 hover:shadow-md transition-all duration-300" data-track="cta_click" data-track-cta-id={`tutorials_talk_${v.video}`} data-track-cta-dest={`${YT}/watch?v=${v.video}`}>
+              <div class="w-32 flex-shrink-0">
+                <div class="rounded-lg overflow-hidden bg-gray-100 aspect-w-16 aspect-h-9">
+                  <img loading="lazy" src={thumb(v.video)} alt="" width="320" height="180" class="w-full h-full object-cover">
                 </div>
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-semibold text-gray-900 leading-snug group-hover:text-brand-teal transition-colors">{v.title}</h4>
+                <p class="text-xs text-gray-500 mt-1">{duration(v.seconds)}</p>
+              </div>
+            </a>
+          ))}
+        </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto reveal-stagger">
-                    <!-- Full Tutorials Repository -->
-                    <a href="https://github.com/Project-MONAI/tutorials" target="_blank" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block" rel="noopener noreferrer">
-                        <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
-                            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">Tutorials Repository</h3>
-                        <p class="text-gray-500 text-sm leading-relaxed">Full collection of Jupyter notebooks on GitHub.</p>
-                    </a>
+        <!-- More series -->
+        <h3 class="text-xl font-bold text-gray-900 mt-14 mb-6">More series</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {series.map((s) => (
+            <a href={s.href} target="_blank" rel="noopener noreferrer" class="group flex flex-col rounded-xl bg-white border border-gray-100 hover:border-brand-primary/30 hover:shadow-md transition-all duration-300 overflow-hidden" data-track="cta_click" data-track-cta-id={`tutorials_series_${slug(s.title)}`} data-track-cta-dest={s.href}>
+              <div class="aspect-w-16 aspect-h-9 bg-gray-100">
+                <img loading="lazy" src={thumb(s.video)} alt="" width="320" height="180" class="w-full h-full object-cover">
+              </div>
+              <div class="p-4 flex flex-col flex-grow">
+                <h4 class="text-sm font-bold text-gray-900 group-hover:text-brand-teal transition-colors mb-1">{s.title}</h4>
+                <p class="text-xs text-gray-600 leading-relaxed flex-grow">{s.desc}</p>
+                <p class="text-xs font-medium text-gray-500 mt-3">Playlist · {s.count} videos</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
 
-                    <!-- Official Documentation -->
-                    <a href="https://monai.readthedocs.io/en/stable/" target="_blank" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block" rel="noopener noreferrer">
-                        <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
-                            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">Official Documentation</h3>
-                        <p class="text-gray-500 text-sm leading-relaxed">Comprehensive API reference and guides.</p>
-                    </a>
+  <!-- External Resources -->
+  <section class="py-20 bg-white">
+    <div class="container">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <p class="text-sm font-semibold text-brand-teal uppercase tracking-widest mb-4">Resources</p>
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4">Explore more</h2>
+        <p class="text-lg text-gray-600 leading-relaxed">The full collections behind this page.</p>
+      </div>
 
-                    <!-- YouTube Channel -->
-                    <a href="https://www.youtube.com/c/Project-MONAI" target="_blank" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block" rel="noopener noreferrer">
-                        <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
-                            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">YouTube Channel</h3>
-                        <p class="text-gray-500 text-sm leading-relaxed">Video tutorials, bootcamps, and talks.</p>
-                    </a>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+        <a href="https://github.com/Project-MONAI/tutorials" target="_blank" rel="noopener noreferrer" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 block">
+          <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
+            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">Tutorials Repository</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Every MONAI notebook and example on GitHub.</p>
+        </a>
+        <a href="https://monai.readthedocs.io/en/stable/" target="_blank" rel="noopener noreferrer" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 block">
+          <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
+            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">Official Documentation</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">API reference and guides for MONAI Core.</p>
+        </a>
+        <a href="https://www.youtube.com/@projectmonai" target="_blank" rel="noopener noreferrer" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 block">
+          <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
+            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">YouTube Channel</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Talks, demos, and working group recordings.</p>
+        </a>
+        <a href="https://www.youtube.com/@projectmonai/playlists" target="_blank" rel="noopener noreferrer" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 block">
+          <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
+            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 10h16M4 14h10m4 0l3 2-3 2v-4z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">All Playlists</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Bootcamps, MONAI Days, and deep-dive series.</p>
+        </a>
+      </div>
+    </div>
+  </section>
 
-                    <!-- Bootcamp Materials -->
-                    <a href="https://www.youtube.com/playlist?list=PLtoSVSQ2XzyD4zuSmTtgIciF0ZjzIDr7Y" target="_blank" class="group p-8 rounded-xl border border-gray-100 hover:border-brand-primary/30 bg-white hover:shadow-lg hover:shadow-brand-primary/5 transition-all duration-300 reveal block" rel="noopener noreferrer">
-                        <div class="w-12 h-12 rounded-xl bg-brand-primary/10 flex items-center justify-center mb-6 group-hover:bg-brand-primary/15 transition-colors">
-                            <svg class="w-6 h-6 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-brand-teal transition-colors">Bootcamp Materials</h3>
-                        <p class="text-gray-500 text-sm leading-relaxed">Complete MONAI Bootcamp workshop series.</p>
-                    </a>
-                </div>
-            </div>
-        </section>
+  <!-- CTA -->
+  <section class="py-20 bg-gray-50">
+    <div class="container">
+      <div class="text-center max-w-3xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-6">Start building with MONAI</h2>
+        <p class="text-lg text-gray-600 leading-relaxed mb-10">Install MONAI and try it on your own data, or start from a pretrained model.</p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <a href="core.html#quick-start" class="px-7 py-3 rounded-lg bg-brand-primary text-gray-900 font-semibold hover:bg-brand-accent transition-all duration-200 inline-flex items-center gap-2 group shadow-lg shadow-brand-primary/20" data-track="cta_click" data-track-cta-id="tutorials_get_started" data-track-cta-dest="core.html#quick-start">
+            Get Started
+            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+          </a>
+          <a href="model-zoo.html" class="px-7 py-3 rounded-lg bg-white text-gray-700 font-semibold border border-gray-200 hover:border-brand-primary/40 hover:text-brand-teal shadow-sm transition-all duration-200 inline-flex items-center gap-2 group" data-track="cta_click" data-track-cta-id="tutorials_model_zoo" data-track-cta-dest="model-zoo.html">
+            Browse Model Zoo
+            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <!-- CTA Section -->
-        <section class="py-24 bg-white relative overflow-hidden">
-
-            <div class="container relative z-10">
-                <div class="text-center max-w-3xl mx-auto reveal">
-                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-6">Start Building with MONAI</h2>
-                    <p class="text-lg text-gray-600 leading-relaxed mb-10">Ready to build your first medical AI application? Get started with installation and explore pre-trained models.</p>
-                    <div class="flex flex-wrap justify-center gap-4">
-                        <a href="core.html#quick-start" class="px-7 py-3 rounded-lg bg-brand-primary text-gray-900 font-semibold hover:bg-brand-accent transition-all duration-200 inline-flex items-center gap-2 group shadow-lg shadow-brand-primary/20">
-                            Get Started
-                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                            </svg>
-                        </a>
-                        <a href="model-zoo.html" class="px-7 py-3 rounded-lg bg-white text-gray-700 font-semibold border border-gray-200 hover:border-brand-primary/40 hover:text-brand-teal shadow-sm transition-all duration-200 inline-flex items-center gap-2 group">
-                            Browse Model Zoo
-                            <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </BaseLayout>
+  <script is:inline>
+    // Filter state for the tutorials catalog. Filters sync with the URL hash so
+    // other pages can link to a filtered view: tutorials.html#label,
+    // tutorials.html#core&beginner, tutorials.html#video. Plain section anchors
+    // (#start-here, #browse, #talks) and malformed hashes are left alone; an
+    // empty hash clears the filters.
+    function tutorialsCatalog() {
+      var VALUES = {
+        framework: ['core', 'label', 'deploy'],
+        level: ['beginner', 'intermediate', 'advanced'],
+        type: ['notebook', 'guide', 'video'],
+      };
+      return {
+        framework: 'all',
+        level: 'all',
+        type: 'all',
+        items: [],
+        init: function () {
+          try { this.items = JSON.parse(this.$el.dataset.items || '[]'); } catch (e) { this.items = []; }
+          var self = this;
+          if (this.readHash()) {
+            requestAnimationFrame(function () {
+              var el = document.getElementById('browse');
+              if (el) el.scrollIntoView();
+            });
+          }
+          window.addEventListener('hashchange', function () { self.readHash(); });
+        },
+        readHash: function () {
+          var raw = location.hash.replace(/^#/, '');
+          // No hash (e.g. Back after picking a filter): show everything.
+          if (!raw) {
+            this.framework = 'all';
+            this.level = 'all';
+            this.type = 'all';
+            return false;
+          }
+          var decoded;
+          try { decoded = decodeURIComponent(raw); } catch (e) { return false; }
+          var tokens = decoded.toLowerCase().split(/[&,+]/);
+          var next = { framework: 'all', level: 'all', type: 'all' };
+          var found = false;
+          tokens.forEach(function (tok) {
+            var v = tok.indexOf('=') > -1 ? tok.split('=')[1] : tok;
+            Object.keys(VALUES).forEach(function (key) {
+              if (VALUES[key].indexOf(v) > -1) { next[key] = v; found = true; }
+            });
+          });
+          if (!found) return false;
+          this.framework = next.framework;
+          this.level = next.level;
+          this.type = next.type;
+          return true;
+        },
+        writeHash: function () {
+          var parts = [this.framework, this.level, this.type].filter(function (v) { return v !== 'all'; });
+          var url = location.pathname + location.search + (parts.length ? '#' + parts.join('&') : '');
+          history.replaceState(null, '', url);
+        },
+        set: function (key, value) {
+          this[key] = value;
+          this.writeHash();
+        },
+        reset: function () {
+          this.framework = 'all';
+          this.level = 'all';
+          this.type = 'all';
+          this.writeHash();
+        },
+        matches: function (f, l, t) {
+          return (this.framework === 'all' || f === 'all' || f === this.framework) &&
+            (this.level === 'all' || l === this.level) &&
+            (this.type === 'all' || t === this.type);
+        },
+        get filtered() {
+          return this.framework !== 'all' || this.level !== 'all' || this.type !== 'all';
+        },
+        get count() {
+          var self = this;
+          return this.items.filter(function (i) { return self.matches(i[0], i[1], i[2]); }).length;
+        },
+      };
+    }
+  </script>
+</BaseLayout>

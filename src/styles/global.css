@@ -244,8 +244,8 @@
 }
 
 .copy-button:hover {
-  color: #0066cc;
-  border-color: #0066cc;
+  color: #007E76; /* brand-teal */
+  border-color: #007E76;
 }
 
 .copy-button.copied {

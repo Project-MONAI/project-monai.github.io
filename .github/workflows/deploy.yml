@@ -4,6 +4,9 @@ on:
   push:
     branches: [master, main]
   workflow_dispatch:
+  # Weekly rebuild so newly released Model Zoo bundles show up without a site commit.
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -16,17 +19,39 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      # Builds scripts/model_data.json from the released bundles listed in
+      # model-zoo's models/model_info.json. If this step fails or produces a
+      # suspiciously small catalog, the file is removed and `npm run build`
+      # (fetch-models) falls back to the live site's model_data.json.
+      - name: Generate Model Zoo data from Project-MONAI/model-zoo
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          trap 'rm -f scripts/model_data.json' ERR
+          git clone --depth 1 https://github.com/Project-MONAI/model-zoo.git scripts/model-zoo
+          pip install -r requirements.txt
+          python scripts/process_models.py
+          count=$(python -c "import json; print(len(json.load(open('scripts/model_data.json'))))")
+          echo "Generated $count models"
+          if [ "$count" -lt 20 ]; then
+            echo "::warning::Only $count models generated; falling back to the live model_data.json"
+            rm -f scripts/model_data.json
+          fi
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
@@ -40,5 +65,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment

@@ -366,14 +366,14 @@ Use inline SVGs from Heroicons (outline style, stroke-width 1.5 or 2). Common on
 ```html
 <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-12 border-t border-white/[0.06] pt-12">
     <div>
-        <div class="font-display text-3xl md:text-4xl font-bold text-brand-primary tracking-tight">8M+</div>
+        <div class="font-display text-3xl md:text-4xl font-bold text-brand-primary tracking-tight">11.5M+</div>
         <div class="text-sm text-gray-500 mt-1.5 font-medium uppercase tracking-wider">Downloads</div>
     </div>
 </div>
 ```
 
 ### Correct Stats Values
-- Downloads / pip installs: `9.5M+`
+- Downloads / pip installs: `11.5M+`
 - Research Papers / publications: `5K+`
 - Pre-trained Models: `40+`
 - Challenge Wins: `20+`
@@ -395,7 +395,7 @@ Use the `reveal` class on elements to animate them in when scrolled into view. U
     <div class="reveal">Card 3</div>
 </div>
 ```
-The IntersectionObserver in `scripts.html` adds the `revealed` class automatically.
+The IntersectionObserver in `src/layouts/BaseLayout.astro` adds the `revealed` class automatically.
 
 ### Card Hover
 Use border and shadow changes only. No glowing pseudo-elements, no animated gradient borders.
@@ -406,7 +406,7 @@ Use border and shadow changes only. No glowing pseudo-elements, no animated grad
 ### Stat Display
 Solid color, no pulse, no glow. The number speaks for itself.
 ```html
-<div class="font-display text-3xl md:text-4xl font-bold text-brand-primary tracking-tight">8M+</div>
+<div class="font-display text-3xl md:text-4xl font-bold text-brand-primary tracking-tight">11.5M+</div>
 ```
 
 ### Logos (contributor wall)

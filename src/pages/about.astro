@@ -12,7 +12,6 @@ const boardMembers = [
   { img: 'ben-murray.png', name: 'Ben Murray', role: 'Thought Leader' },
   { img: 'bruce-hashemian.jpeg', name: 'Bruce Hashemian', role: 'AI-Human Interaction Chair & Thought Leader' },
   { img: 'carole-sudre.jpg', name: 'Carole Sudre', role: 'Benchmark Working Group Chair' },
-  { img: 'david-bericat.jpg', name: 'David Bericat', role: 'Deploy Working Group Chair' },
   { img: 'eric-kerfoot.png', name: 'Eric Kerfoot', role: 'Core Developers & Outreach, Adoption, Education Chair' },
   { img: 'haris-shuaib.jpg', name: 'Haris Shuaib', role: 'Deploy Working Group Chair' },
   { img: 'holger-roth.jpg', name: 'Holger Roth', role: 'Federated Learning Chair' },
@@ -28,16 +27,19 @@ const boardMembers = [
   { img: 'ralf-floca.png', name: 'Ralf Floca', role: 'AI-Human Interaction Chair & Arbitration Board' },
   { img: 'saad-nadeem.png', name: 'Saad Nadeem', role: 'AI-Human Interaction Chair' },
   { img: 'sebastien-ourselin.png', name: 'Sebastien Ourselin', role: 'Thought Leader' },
-  { img: 'barbaros-selnur-erdal.jpg', name: 'Barbaros Selnur Erdal', role: 'Deploy Working Group Chair' },
+  // Listed as "Selnur Erdal", the name he goes by (legal first name Barbaros).
+  { img: 'barbaros-selnur-erdal.jpg', name: 'Selnur Erdal', role: 'Deploy Working Group Chair' },
   { img: 'stephen-aylward.png', name: 'Stephen Aylward', role: 'Chair of the Advisory Board' },
   { img: 'supriya-thathachary.jpg', name: 'Supriya Thathachary', role: 'Outreach, Adoption, and Education Chair' },
+  { img: 'tina-kapur.jpg', name: 'Tina Kapur', role: 'Ultrasound Working Group Chair' },
   { img: 'yang-li.webp', name: 'Yang Li', role: 'Federated Learning Chair' },
   { img: 'yun-liu.jpeg', name: 'Yun Liu', role: 'Core Developers Chair' },
-];
+].sort((a, b) => a.name.localeCompare(b.name));
 
 // Emeritus = board or working-group members who have stepped back. The role
 // subtext distinguishes true founding members from the current model where
-// every working-group lead is also a board member.
+// every working-group lead is also a board member. Both lists are sorted by
+// displayed name at build time, so new entries can be appended anywhere.
 const emeritusMembers = [
   { img: 'rafael-garcia-dias.jpg', name: 'Rafael Garcia-Dias', role: 'Federated Learning Chair' },
   { img: 'daniel-rubin.png', name: 'Daniel Rubin', role: 'Founding Member' },
@@ -50,7 +52,13 @@ const emeritusMembers = [
   { img: 'wenqi-li.jpg', name: 'Wenqi Li', role: 'Founding Member' },
   { img: 'sai-praneeth-karimireddy.jpg', name: 'Sai Praneeth Karimireddy', role: 'Federated Learning Chair' },
   { img: 'marc-modat.jpg', name: 'Marc Modat', role: 'Education Working Group Chair' },
-];
+  // Working-group leads from the pre-2025 about page, dropped in the 2025 redesign.
+  { img: 'brad-genereaux.png', name: 'Brad Genereaux', role: 'Data Working Group Chair' },
+  { img: 'paul-jaeger.jpg', name: 'Paul Jaeger', role: 'Research Working Group Chair' },
+  { img: 'lee-cooper.jpg', name: 'Lee Cooper', role: 'Digital Pathology Working Group Chair' },
+  { img: 'nobi-hata.png', name: 'Nobi Hata', role: 'Stream Working Group Chair' },
+  { img: 'david-bericat.jpg', name: 'David Bericat', role: 'Deploy Working Group Chair' },
+].sort((a, b) => a.name.localeCompare(b.name));
 ---
 <BaseLayout {...frontmatter}>
   <!-- Hero Section (light) -->
